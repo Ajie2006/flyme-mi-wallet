@@ -23,8 +23,10 @@
 5. **修复开卡报「无法获取账号信息」（`FlymeAmsCompat`）**
    - 绕过 Flyme `AccountManagerService.getAuthToken()` 对 `com.xiaomi` 账号的 500ms 连续调用限频（`getAuthToken too frequently: tsm-auth`），避免并发请求 `tsm-auth` 被系统取消。
 6. **Flyme 双击电源键劫持 + KernelSU 一键切换（`FlymePowerCompat` + `action.sh`）**
-   - Hook Flyme 实际的双击电源键入口 `com.android.server.GestureLauncherService.handleCameraGesture(boolean, int)`（仅 `source == 1`），开启时亮屏/熄屏双击电源键直接唤醒并拉起 `com.miui.tsmclient/.ui.quick.DoubleClickActivity`。
+   - Hook Flyme 实际的双击电源键入口 `com.android.server.GestureLauncherService.handleCameraGesture(boolean, int)`（仅 `source == 1`），通过 `mWakeLock` + `mHandler.postDelayed(180ms)` 异步唤醒并拉起 `com.miui.tsmclient/.ui.quick.DoubleClickActivity`，避免与熄屏/锁屏状态竞争。
    - 内置 KernelSU `action.sh`，在 **KernelSU 管理器 → 模块卡片点「操作」** 即可实时开关（`settings global syhx_tsm_power_shortcut`），无需重启。
+7. **开机后台自启与保活白名单（`service.sh`）**
+   - 开机完成后自动将 `com.xiaomi.account`、`com.miui.tsmclient`、`com.mipay.wallet` 加入省电/后台运行白名单，并在后台静默拉起 `XmAuthenticationService` 与 `MipayService`（不弹前台窗口），确保开机后无需先手动打开钱包即可直接双击电源键刷卡。
 
 ---
 
@@ -44,8 +46,16 @@
 2. 如之前装过原版 `syhx_lunaris_wallet`，请先在 KernelSU 管理器中停用或卸载旧模块（**切勿清除 `com.miui.tsmclient` / `com.mipay.wallet` 的应用数据**）。
 3. 在 KernelSU / Magisk 管理器中选择从本地安装 `flyme_mi_wallet-0.3.2-qfdy.zip`。
 
-### 2. 启用 LSPosed 模块与作用域（必做）
-打开 **LSPosed 管理器** → 模块 → 启用兼容模块（`cn.syhx.lunariswalletcompat`），勾选以下 **全部 4 个作用域**：
+### 2. 关闭 KernelSU「卸载模块」（KernelSU 用户必做）
+如果 KernelSU 开启了「默认卸载模块」，以下 3 个应用会看不到 `/system_ext/framework/RtMiCloudSDK.apk`，导致小米账号点击登录无界面/闪退。
+
+打开 **KernelSU 管理器** → 底部「**超级用户**」→ 右上角勾选「**显示系统应用**」，分别点进以下 3 个应用 → 开启「自定义」→ **关闭「卸载模块」**（无需授予 Root 权限，设置一次即永久保留）：
+- **小米账号**（`com.xiaomi.account`）
+- **小米智能卡**（`com.miui.tsmclient`）
+- **小米钱包**（`com.mipay.wallet`）
+
+### 3. 启用 LSPosed 模块与作用域（必做）
+打开 **LSPosed 管理器** → 模块 → 启用兼容模块（`Flyme 小米钱包适配 · 情非得己a`，包名 `cn.syhx.lunariswalletcompat`），勾选以下 **全部 4 个作用域**：
 - **系统框架**（`android`）
 - **安全元件服务**（`com.android.se`，如未显示请点右上角菜单 → 隐藏 → 取消勾选「系统应用」）
 - **小米账号**（`com.xiaomi.account`）
@@ -53,7 +63,7 @@
 
 勾选完成后**重启手机**。
 
-### 3. 登录与使用
+### 4. 登录与使用
 1. 打开「小米账号」完成登录。
 2. 打开「小米钱包」，进入交通卡 / 门卡·钥匙 / Mi Pay 正常使用。
 3. **切换双击电源键劫持**：在 KernelSU 管理器模块列表中点击本模块的「**操作**（Action）」按钮即可实时开启或关闭，无需重启。
