@@ -1,0 +1,6 @@
+id=qfdy_flyme_mi_wallet
+name=小米钱包 Flyme 适配 · 情非得己a
+version=0.3.2-flyme
+versionCode=15
+author=情非得己a
+description=K70 Pro (manet) Flyme Android 16 小米钱包完整适配（eSE 通道 / 账号兼容 / 机型修正 / AMS 限频放行 / 双击电源键劫持与 KernelSU 操作一键切换），上游来自 github.com/shuoYun114/lunaris-aosp-mi-wallet v0.3.2
