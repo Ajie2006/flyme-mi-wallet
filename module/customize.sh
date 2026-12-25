@@ -1,0 +1,16 @@
+#!/system/bin/sh
+# Flyme 适配：情非得己a
+ui_print "========================================"
+ui_print " 小米钱包 Flyme 适配 · 情非得己a"
+ui_print "========================================"
+ui_print "[前置提醒] KernelSU 必须安装挂载类元模块（如 meta-overlayfs）"
+ui_print "[前置提醒] 需启用 Zygisk + LSPosed 并勾选全部 4 个作用域："
+ui_print "  android / com.android.se / com.xiaomi.account / com.miui.tsmclient"
+ui_print "----------------------------------------"
+ui_print "[排查提醒] 如刷入后无效、或小米账号登录无界面/闪退："
+ui_print "  请到 KernelSU 管理器 -> 超级用户 -> 显示系统应用"
+ui_print "  关闭以下 3 个应用的「卸载模块」(无需授予 Root)："
+ui_print "  1. 小米账号 (com.xiaomi.account)"
+ui_print "  2. 小米智能卡 (com.miui.tsmclient)"
+ui_print "  3. 小米钱包 (com.mipay.wallet)"
+ui_print "========================================"
