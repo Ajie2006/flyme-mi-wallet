@@ -43,7 +43,14 @@ install_one "$MODDIR/payload/MIUIXiaomiAccount.apk" com.xiaomi.account || exit 1
 install_one "$MODDIR/payload/MINextpay.apk" com.miui.nextpay || exit 1
 install_one "$MODDIR/payload/MiPayWallet.apk" com.mipay.wallet || exit 1
 install_one "$MODDIR/payload/MITSMClient-isolated2-signed.apk" com.miui.tsmclient || exit 1
-cmd deviceidle tempwhitelist -d 10000 com.xiaomi.account >/dev/null 2>&1 || true
+sleep 2
+for pkg in com.xiaomi.account com.miui.tsmclient com.mipay.wallet; do
+  dumpsys deviceidle whitelist "+$pkg" >/dev/null 2>&1 || true
+  cmd appops set "$pkg" RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
+  cmd appops set "$pkg" RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
+  cmd deviceidle tempwhitelist -d 15000 "$pkg" >/dev/null 2>&1 || true
+done
 am start-service -n com.xiaomi.account/.authenticator.XmAuthenticationService >/dev/null 2>&1 || true
+am start-service -n com.mipay.wallet/com.mipay.counter.MipayService >/dev/null 2>&1 || true
 printf "%s\n" "ready" > "$STATE/status"
-log -t QfdyFlymeWallet "0.3.2-flyme install complete"
+log -t QfdyFlymeWallet "0.3.2-flyme install and autostart complete"
